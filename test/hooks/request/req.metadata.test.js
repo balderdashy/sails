@@ -67,6 +67,24 @@ describe('Request hook', function () {
         assert.equal(this.req.port, 443);
         assert.equal(this.req.baseUrl, 'http://example.org:443');
       });
+
+      it('should parse the port from a bracketed IPv6 Host header', function() {
+        this.req.protocol = 'http';
+        this.req.host = '[::1]';
+        this.req.headers.Host = '[::1]:1337';
+        mixinMetadata(this.req);
+        assert.equal(this.req.port, 1337);
+        assert.equal(this.req.baseUrl, 'http://[::1]:1337');
+      });
+
+      it('should not mistake a segment of an IPv6 address for a port', function() {
+        this.req.protocol = 'http';
+        this.req.host = '[fe80:1234::1]';
+        this.req.headers.Host = '[fe80:1234::1]';
+        mixinMetadata(this.req);
+        assert.equal(this.req.port, 80);
+        assert.equal(this.req.baseUrl, 'http://[fe80:1234::1]');
+      });
     });
 
     describe('with a reverse proxy and app.enable("trust proxy")', function() {
