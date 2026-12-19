@@ -513,6 +513,28 @@ describe('blueprints :: ', function() {
           });
         });
 
+        describe('a delete request to /:model without an id', function() {
+
+          it('should respond with a 400 and not destroy any records', function(done) {
+            sailsApp.models.user.create({name: 'bubba'}).exec(function(err) {
+              if (err) {return done (err);}
+              sailsApp.request('delete /user', function (err) {
+                try {
+                  assert(err, 'Expected an error response, but the request succeeded.');
+                  assert.equal(err.status, 400);
+                } catch (e) { return done(e); }
+                sailsApp.models.user.find().exec(function(err, users) {
+                  if (err) {return done (err);}
+                  try {
+                    assert.equal(users.length, 1, 'Expected the record to still exist.');
+                  } catch (e) { return done(e); }
+                  return done();
+                });
+              });
+            });
+          });
+        });
+
         //   █████╗ ███████╗███████╗ ██████╗  ██████╗██╗ █████╗ ████████╗██╗ ██████╗ ███╗   ██╗███████╗
         //  ██╔══██╗██╔════╝██╔════╝██╔═══██╗██╔════╝██║██╔══██╗╚══██╔══╝██║██╔═══██╗████╗  ██║██╔════╝
         //  ███████║███████╗███████╗██║   ██║██║     ██║███████║   ██║   ██║██║   ██║██╔██╗ ██║███████╗
