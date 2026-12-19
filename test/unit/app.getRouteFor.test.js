@@ -158,6 +158,11 @@ describe('app.getRouteFor()', function (){
 
   });
 
+  it('should treat dots as slashes in dictionary action targets', function (){
+    assert.equal( app.getRouteFor({action: 'machines.machinefn'}).url, '/my-machineFn' );
+    assert.equal( app.getRouteFor({action: 'machines.machinefn'}).method, 'get' );
+  });
+
   it('should be case-insensitive regarding controller / action names', function (){
     assert.equal( app.getRouteFor('WolfController.CreaTe').url, '/wolves' );
     assert.equal( app.getRouteFor('WolfController.CreaTe').method, 'post' );
