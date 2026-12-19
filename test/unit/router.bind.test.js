@@ -514,4 +514,17 @@ describe('Router.bind', function() {
       });
     });
 
+  it('should infer the HTTP method from the URL when a request dictionary is used without a method', function(done) {
+    this.sails.request({
+      url: '/foo'
+    }, function(err, res, body) {
+      if (err) {
+        return done(err);
+      }
+      res.statusCode.should.be.equal(200);
+      body.should.be.equal('hello world!');
+      return done();
+    });
+  });
+
 });
