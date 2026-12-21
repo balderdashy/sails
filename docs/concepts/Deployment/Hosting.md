@@ -129,6 +129,14 @@ More 2013:
  + [Install Sails.js on Ubuntu (2014)](https://www.rosehosting.com/blog/install-the-sails-js-framework-on-an-ubuntu-vps/)
 
 
+### Weeny Cloud
+
++ [Deploy a Sails.js starter on Weeny Cloud](https://weeny.cloud/deploy/sails)
++ [Host Sails.js with Docker and persistent SQLite on a VPS](https://weeny.cloud/recipes/sails)
+
+The starter lifts Sails in production mode and stores sample API requests in SQLite outside the container. Open the private HTTPS address to try the API, then use the guide to adapt the setup to your own application.
+
+
 ### More options
 
 + Like [Heroku](https://stackshare.io/heroku), there are many [other Platform as a Service (PaaS) solutions that support Node.js/Sails.js](https://stackshare.io/heroku/alternatives).
