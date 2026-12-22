@@ -18,6 +18,28 @@ describe('virtual request interpreter', function (){
     ]
   });
 
+  it('should preserve query parameters when adding GET data', function (done) {
+    app.get('/query-data', function (req, res) {
+      return res.json(req.query);
+    });
+    app.request('GET /query-data?tag=a&tag=b&page=1', { page: 2 }, function (err, resp, data) {
+      if (err) { return done(err); }
+      assert.deepEqual(data, { tag: ['a', 'b'], page: '2' });
+      return done();
+    });
+  });
+
+  it('should preserve the query on a GET request with no extra data', function (done) {
+    app.get('/query-only', function (req, res) {
+      return res.json(req.query);
+    });
+    app.request({ method: 'GET', url: '/query-only?term=hello%20world' }, function (err, resp, data) {
+      if (err) { return done(err); }
+      assert.deepEqual(data, { term: 'hello world' });
+      return done();
+    });
+  });
+
 
   //  ██████╗ ███████╗███████╗   ██████╗ ███████╗██████╗ ██╗██████╗ ███████╗ ██████╗████████╗ ██╗██╗
   //  ██╔══██╗██╔════╝██╔════╝   ██╔══██╗██╔════╝██╔══██╗██║██╔══██╗██╔════╝██╔════╝╚══██╔══╝██╔╝╚██╗
