@@ -52,6 +52,9 @@ If the `request` argument is specified as an object, it can have the following p
 
 The full virtual request stream object.  This is a readable stream.
 
+### Notes
+> + The `res` object in a virtual request (whether from `sails.request()` or a socket) is not a real Express response, so only some of the usual methods are available: `res.status()`, `res.sendStatus()`, `res.send()`, `res.json()`, `res.redirect()`, `res.set()`, `res.get()`, `res.vary()`, and Sails' own [custom responses](https://sailsjs.com/documentation/concepts/extending-sails/custom-responses).  In particular, [`res.view()`](https://sailsjs.com/documentation/reference/response-res/res-view) does not work in virtual requests.
+
 <docmeta name="displayName" value="sails.request()">
 <docmeta name="pageType" value="method">
 <docmeta name="isExperimental" value="true">
