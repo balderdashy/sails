@@ -19,6 +19,16 @@ sails run hello
 
 > If you need to run a script without global access to the `sails` command-line interface (in a Procfile, for example), use `node ./node_modules/sails/bin/sails run hello`.
 
+### Organizing scripts in folders
+
+Scripts can also be nested in subdirectories of `scripts/`.  To run one, use its path relative to the `scripts/` folder.  For example, to run `scripts/reports/send-weekly-digest.js`:
+
+```bash
+sails run reports/send-weekly-digest
+```
+
+> The path can't be absolute or contain `..`; `sails run` only runs files inside of the `scripts/` folder.
+
 ### Example
 
 Here's a more complex example that you might see in a real-world app:

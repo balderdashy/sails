@@ -37,8 +37,8 @@ var BASIC_SUPPORTED_FILE_EXTENSIONS = COMMON_JS_FILE_EXTENSIONS.code;
  *
  * Run a script for the Sails app in the current working directory.
  *
- * This matches either a JavaScript file in the `scripts/` directory, or one of the command-line scripts
- * declared within the `scripts: {}` dictionary in the package.json file.
+ * This matches either a JavaScript file in the `scripts/` directory (or one of its subdirectories),
+ * or one of the command-line scripts declared within the `scripts: {}` dictionary in the package.json file.
  *
  * @see https://sailsjs.com/documentation/reference/command-line-interface/sails-run
  */
@@ -65,19 +65,23 @@ module.exports = function(scriptName) {
 
   // Remove `scripts/` prefix if it exists (allows users to do sails run scripts/foo, so they can use tab autocomplete).
   scriptName = _.trim(scriptName);
+  if (process.platform === 'win32') {
+    // (On Windows, tab autocomplete uses backslashes.)
+    scriptName = scriptName.replace(/\\/g, '/');
+  }
   scriptName = scriptName.replace(/^scripts\//, '');
 
-  // Unless the script name is under a "scope" (as in `@sailshq/some-package`), don't allow slashes in the name.
-  if (scriptName.match(/\//) && scriptName[0] !== '@') {
-    // FUTURE: Do allow this so scripts can be nested in subdirectories  (doesn't work for package.json scripts obviously)
-    console.error('Cannot run `'+scriptName+'`.  Script name should never contain any slashes.');
+  // Slashes are allowed, since scripts can be nested in subdirectories of `scripts/`.
+  // But don't allow anything that could point outside of that folder.
+  if (scriptName.match(/^([a-z]:)?\//i) || _.contains(scriptName.split('/'), '..')) {
+    console.error('Cannot run `'+scriptName+'`.  Script name should be relative to the `scripts/` directory, and should never contain `..`.');
     return process.exit(1);
   }//-•
 
   // Examine the script name and determine if it has a file extension included.
   // If so, we'll rip it out of the script name, but keep a reference to it.
   // Otherwise, we'll always assume that we're looking for a normal `.js` file.
-  var X_BASIC_SUPPORTED_FILE_EXTENSION = new RegExp('^([^.]+)\\.(' + BASIC_SUPPORTED_FILE_EXTENSIONS.join('|') + ')$');
+  var X_BASIC_SUPPORTED_FILE_EXTENSION = new RegExp('^((?:.*/)?[^./]+)\\.(' + BASIC_SUPPORTED_FILE_EXTENSIONS.join('|') + ')$');
   var matchedFileExtension = scriptName.match(X_BASIC_SUPPORTED_FILE_EXTENSION);
   var fileExtension;
   if (matchedFileExtension) {
@@ -137,6 +141,8 @@ module.exports = function(scriptName) {
 
   // Now check both the `scripts/` directory and node_modules to see if a matching script exists.
   var relativePathToAppScript = 'scripts/'+scriptName+'.'+fileExtension;
+  // (Installed scripts are never nested, although they might be under a "scope" -- as in `@sailshq/some-package`.)
+  var mightBeInstalledScript = scriptName[0] === '@' || !_.contains(scriptName, '/');
   var relativePathToInstalledScript = (function(){
     // Handle scripts organized under org subdirectories in node_modules.
     var installedScriptName = scriptName;
@@ -149,7 +155,7 @@ module.exports = function(scriptName) {
     return 'node_modules/' + org + 'sails-run-'+installedScriptName;
   })();
 
-  var installedScriptExists = fs.existsSync(path.resolve(relativePathToInstalledScript));
+  var installedScriptExists = mightBeInstalledScript && fs.existsSync(path.resolve(relativePathToInstalledScript));
   var appScriptExists = fs.existsSync(path.resolve(relativePathToAppScript));
   var doesScriptFileExist = appScriptExists || installedScriptExists;
 
