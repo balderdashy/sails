@@ -381,6 +381,18 @@ describe('virtual request interpreter', function (){
 
 
   describe('sending back a boolean', function (){
+
+    it('should preserve false in a JSON error response', function (done) {
+      app.get('/json-error-false', function (req, res) {
+        return res.status(400).json(false);
+      });
+      app.request('GET /json-error-false', function (err) {
+        assert.strictEqual(err.status, 400);
+        assert.strictEqual(err.body, false);
+        assert.strictEqual(err.message, 'false');
+        done();
+      });
+    });
     describe('using res.send()', function (){
       describe('`true`', function (){
         it('should be the body', function (done) {
